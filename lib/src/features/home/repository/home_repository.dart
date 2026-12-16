@@ -33,7 +33,6 @@ class HomeRepository {
       );
 
       if (response.statusCode < 200 || response.statusCode > 299) {
-        throw Exception('Failed to add task');
       }
     } on TimeoutException {
       throw Exception('Slow internet connection');

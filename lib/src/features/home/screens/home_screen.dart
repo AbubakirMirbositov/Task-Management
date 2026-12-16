@@ -1,10 +1,10 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todo/src/core/utils/hive_service.dart';
 import 'package:todo/src/core/widgets/add_card_widget.dart';
+import 'package:todo/src/features/detail/screens/detail_screen.dart';
 import 'package:todo/src/features/home/cubit/home_cubit.dart';
 import 'package:todo/src/features/home/cubit/home_state.dart';
-
 
 class HomeScreen extends StatelessWidget {
   final HiveService hiveService;
@@ -99,11 +99,11 @@ class HomeScreen extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
-            boxShadow: [
+ boxShadow: [
               BoxShadow(
                 color: const Color(0xFF1A1C2E).withOpacity(0.05),
                 blurRadius: 20,
- offset: const Offset(0, 8),
+                offset: const Offset(0, 8),
               ),
             ],
           ),
@@ -185,11 +185,26 @@ class HomeScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final task = state.tasks[index];
                   final key = task['id'];
-                  return TaskCard(
-                    task: task,
-                    isDone: hiveService.finish.containsKey(key),
-                    onToggle: () =>
-                        context.read<HomeCubit>().toggleTask(key, task as Map),
+                  return GestureDetector(
+                    onTap: () async {
+                      final result = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => DetailScreen(
+                            task: Map<String, dynamic>.from(task as Map),
+                          ),
+                        ),
+                      );
+                      if (result == true && context.mounted) {
+                        context.read<HomeCubit>().getTasks();
+                      }
+                    },
+child: TaskCard(
+                      task: task,
+                      isDone: hiveService.finish.containsKey(key),
+                      onToggle: () =>
+                          context.read<HomeCubit>().toggleTask(key, task as Map),
+                    ),
                   );
                 },
               ),
